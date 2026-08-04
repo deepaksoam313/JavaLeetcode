@@ -25,3 +25,16 @@ jobs:
         run: |
           gcloud auth list
           gcloud config list
+
+      - name: Create test file
+        run: |
+          echo "Hello from GitHub Actions using Workload Identity Federation" > test.txt
+
+      - name: Upload file to GCS
+        run: |
+          gcloud storage cp test.txt gs://skilled-text-468416-g3-demo
+
+      - name: List bucket objects
+        run: |
+          gcloud storage ls gs://skilled-text-468416-g3-demo
+
