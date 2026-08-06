@@ -1,0 +1,57 @@
+steps:
+
+# 1. Run Maven tests
+- name: 'maven:3.9-eclipse-temurin-17'
+  entrypoint: 'mvn'
+  args:
+    - 'clean'
+    - 'test'
+
+
+# 2. Build Docker image
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+    - 'build'
+    - '-t'
+    - 'us-central1-docker.pkg.dev/$PROJECT_ID/springboot-repo/payment:$SHORT_SHA'
+    - '.'
+
+
+# 3. Push image to Artifact Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+    - 'push'
+    - 'us-central1-docker.pkg.dev/$PROJECT_ID/springboot-repo/payment:$SHORT_SHA'
+
+
+# 4. Update Helm values.yaml
+- name: 'gcr.io/cloud-builders/gcloud'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      sed -i "s/tag:.*/tag: $SHORT_SHA/" helm/payment/values.yaml
+
+
+# 5. Commit Helm change back to GitHub
+- name: 'gcr.io/cloud-builders/git'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      git config user.email "cloud-build@google.com"
+      git config user.name "Cloud Build"
+
+      git add helm/payment/values.yaml
+
+      git commit -m "Update image tag $SHORT_SHA [skip ci]" || echo "No changes"
+
+      git push origin HEAD:$BRANCH_NAME
+
+
+images:
+- 'us-central1-docker.pkg.dev/$PROJECT_ID/springboot-repo/payment:$SHORT_SHA'
+
+
+options:
+  logging: CLOUD_LOGGING_ONLY
