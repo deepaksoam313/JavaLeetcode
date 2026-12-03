@@ -1,0 +1,26 @@
+pipeline:
+  id: pipeline_deepaksoam313_JavaLeetcode_build_f9b7
+  name: pipeline_deepaksoam313_JavaLeetcode_build_f9b7
+  stages:
+    - name: Validate
+      id: validate
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Verify Checkout
+          id: verify_checkout
+          run:
+            shell: bash
+            script: |-
+              echo "Repository checked out successfully"
+              echo "Listing repository contents:"
+              ls -la
+              echo "No source code, build manifests, or tests found in this repository"
+  tags:
+    onboarding: "true"
